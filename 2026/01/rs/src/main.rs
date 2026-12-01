@@ -1,17 +1,58 @@
 fn main() {
-    let mut cnt = std::collections::HashMap::new();
-    for x in std::fs::read_to_string("../input")
-        .unwrap()
-        .split('\n')
-        .filter_map(|l| l.parse::<i32>().ok())
+    let mut cnt = [0u16; 1000];
     {
-        *cnt.entry(x).or_insert(0) += 1;
+        let mut x = 0u16;
+        let mut in_num = false;
+        for b in include_str!("../../input").as_bytes() {
+            if *b >= b'0' && *b <= b'9' {
+                in_num = true;
+                x *= 10;
+                x += (b - b'0') as u16;
+            } else if in_num {
+                in_num = false;
+                cnt[x as usize] += 1;
+                x = 0;
+            }
+        }
+        if in_num {
+            cnt[x as usize] += 1;
+        }
     }
-    let mut d: Vec<_> = cnt.iter().map(|p| (*p.1, *p.0)).collect();
-    d.sort();
+    let mut max1: (u16, u16) = (0, 0);
+    let mut max2: (u16, u16) = (0, 0);
+    let mut max3: (u16, u16) = (0, 0);
+    let mut min1: (u16, u16) = (0, 1000);
+    let mut min2: (u16, u16) = (0, 1000);
+    let mut min3: (u16, u16) = (0, 1000);
+    for (x, c) in cnt.iter().enumerate() {
+        if *c == 0 {
+            continue;
+        }
+        let cur = (x as u16, *c);
+        if *c > max1.1 {
+            max3 = max2;
+            max2 = max1;
+            max1 = cur;
+        } else if *c > max2.1 {
+            max3 = max2;
+            max2 = cur;
+        } else if *c > max3.1 {
+            max3 = cur;
+        }
+        if *c < min1.1 {
+            min3 = min2;
+            min2 = min1;
+            min1 = cur;
+        } else if *c < min2.1 {
+            min3 = min2;
+            min2 = cur;
+        } else if *c < min3.1 {
+            min3 = cur;
+        }
+    }
     println!(
-        "{}\n{}",
-        d[0].1 * d[1].1 * d[2].1,
-        d[d.len() - 1].1 * d[d.len() - 2].1 * d[d.len() - 3].1
-    );
+        "{} {}",
+        max1.0 as u32 * max2.0 as u32 * max3.0 as u32,
+        min1.0 as u32 * min2.0 as u32 * min3.0 as u32,
+    )
 }
