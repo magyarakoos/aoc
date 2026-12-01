@@ -17,8 +17,8 @@ foreach (Packet div in divs) {
 Console.WriteLine(p2); 
 
 class Packet {
-    List<Packet> a = [];
-    int? data = null;
+    readonly List<Packet> a = [];
+    readonly int? data = null;
     public Packet(string s) {
         if (s.Length == 0) return;
         else if (s[0] == '[') {
